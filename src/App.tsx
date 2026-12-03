@@ -20,9 +20,10 @@ import {
 import { useSession } from './context/SessionContext';
 import Reservations from './pages/Reservations';
 import Catalog from './pages/Catalog';
+import RabbitAdmin from './pages/RabbitAdmin';
 
-// Vistas posibles del menú. Se cambia de vista con un estado local (no hay URLs distintas por vista).
-type View = 'inicio' | 'reservas' | 'catalogo';
+// Vistas posibles del menú.
+type View = 'inicio' | 'reservas' | 'catalogo' | 'rabbitmq';
 
 export default function App() {
   // Sesión de Microsoft (MSAL): instancia y cuentas con sesión iniciada.
@@ -174,6 +175,8 @@ export default function App() {
   const canSeeCatalog =
     session.has('ADMIN', 'RECEPCIONISTA');
 
+  const canSeeRabbitAdmin = session.has('ADMIN');
+
   return (
     // Estructura de la app: cabecera, menú y contenido.
     <div className="app-shell">
@@ -247,6 +250,19 @@ export default function App() {
             onClick={() => setView('catalogo')}
           >
             Catálogo
+          </button>
+        )}
+
+        {canSeeRabbitAdmin && (
+          <button
+            className={
+              view === 'rabbitmq'
+                ? 'nav-button active'
+                : 'nav-button'
+            }
+            onClick={() => setView('rabbitmq')}
+          >
+            RabbitMQ
           </button>
         )}
       </nav>
@@ -328,6 +344,10 @@ export default function App() {
           canSeeCatalog && (
             <Catalog />
           )}
+
+        {view === 'rabbitmq' && canSeeRabbitAdmin && (
+          <RabbitAdmin />
+        )}
       </main>
     </div>
   );
