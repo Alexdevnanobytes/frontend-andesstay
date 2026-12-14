@@ -113,7 +113,13 @@ async function request<T>(
   }
 
   // Respuesta exitosa con cuerpo JSON.
-  return response.json() as Promise<T>;
+  const body = await response.text();
+
+  if (!body.trim()) {
+    return undefined as T;
+  }
+
+  return JSON.parse(body) as T;
 }
 
 // Una función por endpoint del BFF. Todas reciben la instancia de MSAL (para obtener el token).
